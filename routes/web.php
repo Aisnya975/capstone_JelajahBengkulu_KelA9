@@ -1,24 +1,26 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PengetahuanController;
+use App\Http\Controllers\Admin\NarasiController;
+use App\Http\Controllers\Admin\TestimoniController as AdminTestimoniController;
+use App\Http\Controllers\AdminPengetahuanController;
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\Admin\NarasiController;
 use App\Http\Controllers\EkstraksiLlmController;
-use App\Http\Controllers\AdminUserController;
-use App\Http\Controllers\AdminPengetahuanController;
+use App\Http\Controllers\PengetahuanController;
 use App\Http\Controllers\TestimoniController;
-use App\Http\Controllers\Admin\TestimoniController as AdminTestimoniController;
-Route::post('/admin/narasi/ekstrak-massal', [App\Http\Controllers\Admin\NarasiController::class, 'ekstrakMassal'])->name('admin.narasi.ekstrak-massal');
-Route::post('/admin/narasi/terima-semua', [App\Http\Controllers\Admin\NarasiController::class, 'terimaSemua'])->name('admin.narasi.terima-semua');
+use Illuminate\Support\Facades\Route;
 
 // Route Kirim Testimoni Publik
-Route::post('/testimoni/store', [TestimoniController::class, 'store'])->name('testimoni.store');
+Route::post('/testimoni/store', [TestimoniController::class, 'store'])
+    ->name('testimoni.store');
 
 // Autentikasi Pendaftaran (Register)
-Route::get('/register', [RegisterController::class, 'create'])->name('register');
-Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
+Route::get('/register', [RegisterController::class, 'create'])
+    ->name('register');
+
+Route::post('/register', [RegisterController::class, 'store'])
+    ->name('register.store');
 
 // Halaman publik (Beranda bebas diakses)
 Route::get('/', [PengetahuanController::class, 'index'])
@@ -45,6 +47,13 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'admin'])
     ->group(function () {
+        // Aksi Massal Narasi
+        Route::post('/narasi/ekstrak-massal', [NarasiController::class, 'ekstrakMassal'])
+            ->name('narasi.ekstrak-massal');
+
+        Route::post('/narasi/terima-semua', [NarasiController::class, 'terimaSemua'])
+            ->name('narasi.terima-semua');
+
         // Narasi & Ekstraksi AI
         Route::get('/narasi', [NarasiController::class, 'index'])
             ->name('narasi.index');
@@ -78,12 +87,17 @@ Route::prefix('admin')
         Route::post('/narasi/{narasi}/reject', [EkstraksiLlmController::class, 'reject'])
             ->name('narasi.reject');
 
+        Route::delete('/narasi/{narasi}/ekstraksi', [EkstraksiLlmController::class, 'destroy'])
+            ->name('narasi.ekstraksi.destroy');
+
         // Manajemen Akun Admin
         Route::get('/users', [AdminUserController::class, 'index'])
             ->name('users.index');
 
-        Route::post('/users', [AdminUserController::class, 'usersStore'] ?? [AdminUserController::class, 'store'])
-            ->name('users.store');
+        Route::post('/users', [
+            AdminUserController::class,
+            method_exists(AdminUserController::class, 'usersStore') ? 'usersStore' : 'store',
+        ])->name('users.store');
 
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])
             ->name('users.destroy');
@@ -101,8 +115,13 @@ Route::prefix('admin')
         Route::delete('/pengetahuan-manage/{pengetahuan}', [AdminPengetahuanController::class, 'destroy'])
             ->name('pengetahuan.destroy');
 
-        // Manajemen Testimoni Admin (Digabung rapi di dalam grup admin)
-        Route::get('/testimonis', [AdminTestimoniController::class, 'index'])->name('testimonis.index');
-        Route::post('/testimonis/{id}/toggle', [AdminTestimoniController::class, 'toggle'])->name('testimonis.toggle');
-        Route::delete('/testimonis/{id}', [AdminTestimoniController::class, 'destroy'])->name('testimonis.destroy');
+        // Manajemen Testimoni Admin
+        Route::get('/testimonis', [AdminTestimoniController::class, 'index'])
+            ->name('testimonis.index');
+
+        Route::post('/testimonis/{id}/toggle', [AdminTestimoniController::class, 'toggle'])
+            ->name('testimonis.toggle');
+
+        Route::delete('/testimonis/{id}', [AdminTestimoniController::class, 'destroy'])
+            ->name('testimonis.destroy');
     });

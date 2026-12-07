@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelola Publik — Admin Jelajah Bengkulu</title>
+    <title>Kelola Publik — Jelajah Bengkulu</title>
     <style>
         :root {
             --bg-deep: #090e10;
             --surface: #121e22;
+            --surface-hover: #162428;
             --border: #1e3338;
             --text-main: #f7f5ed;
             --text-muted: #8ca1a3;
@@ -17,7 +18,7 @@
             --danger: #ef4444;
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -28,44 +29,31 @@
             font-family: "Segoe UI", Arial, sans-serif;
         }
 
-        a {
-            color: inherit;
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 22px 6%;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        header a {
+            color: var(--text-main);
             text-decoration: none;
             transition: color 0.2s;
         }
 
-        .navbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            padding: 22px 7%;
-            background: var(--surface);
-            flex-wrap: wrap;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .brand {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--text-main);
-        }
-
-        .brand span {
+        header a:hover {
             color: var(--teal);
         }
 
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
         .container {
-            max-width: 1200px;
+            max-width: 1150px;
             margin: 40px auto;
-            padding: 0 7%;
+            padding: 0 22px;
         }
 
         .admin-header {
@@ -79,11 +67,11 @@
 
         h1 {
             margin: 0;
-            font-size: 28px;
+            font-size: 32px;
             letter-spacing: -0.5px;
+            color: var(--text-main);
         }
 
-        /* Style untuk Form Search Bar */
         .search-form {
             display: flex;
             gap: 12px;
@@ -138,6 +126,7 @@
             display: flex;
             align-items: center;
             font-size: 14px;
+            text-decoration: none;
             transition: background 0.2s, color 0.2s;
         }
 
@@ -156,6 +145,7 @@
             border: none;
             cursor: pointer;
             display: inline-block;
+            text-decoration: none;
             transition: background 0.2s, transform 0.1s;
         }
 
@@ -182,7 +172,7 @@
             background: var(--surface);
             border-radius: 16px;
             border: 1px solid var(--border);
-            overflow: hidden;
+            overflow-x: auto;
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
         }
 
@@ -194,7 +184,7 @@
         }
 
         th, td {
-            padding: 18px 20px;
+            padding: 16px 20px;
             border-bottom: 1px solid var(--border);
         }
 
@@ -226,14 +216,13 @@
             font-size: 14px;
         }
 
-        /* --- PERBAIKAN TOTAL: SEMBUNYIKAN SEMUA SVG DI DALAM NAVIGASI HALAMAN --- */
+        /* Sembunyikan SVG di dalam navigasi pagination */
         nav[role="navigation"] svg {
             display: none !important;
             width: 0 !important;
             height: 0 !important;
         }
 
-        /* Merapikan kotak nomor halaman agar konsisten dengan tema gelap */
         nav[role="navigation"] span[aria-current="page"] span {
             background: var(--teal) !important;
             border-color: var(--teal) !important;
@@ -242,7 +231,7 @@
             border-radius: 8px !important;
         }
 
-        nav[role="navigation"] a, 
+        nav[role="navigation"] a,
         nav[role="navigation"] span {
             background: var(--bg-deep) !important;
             border: 1px solid var(--border) !important;
@@ -259,21 +248,31 @@
             color: #5eead4 !important;
             background: rgba(24, 123, 120, 0.2) !important;
         }
+
+        @media (max-width: 768px) {
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+        }
     </style>
 </head>
 <body>
-
-    <!-- NAVBAR KHUSUS ADMIN -->
-    <header class="navbar">
+    <header>
         <div>
             <a href="{{ route('admin.narasi.index') }}">
-                <strong style="letter-spacing: 1px;">JELAJAH <span style="color: var(--teal);">BENGKULU.</span></strong>
-                <div style="font-size: 11px; margin-top: 3px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px;">Admin Panel</div>
+                <strong style="letter-spacing: 1px;">JELAJAH <span style="color: var(--teal);">BENGKULU</span></strong>
+                <div style="font-size:11px; margin-top:3px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px;">Admin Panel</div>
             </a>
         </div>
-        <div class="nav-actions">
+        <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
             <a href="{{ route('admin.narasi.index') }}" style="color: var(--accent-gold); font-weight: 600;">Dashboard</a>
             <a href="{{ route('admin.users.index') }}" style="color: var(--accent-gold); font-weight: 600;">Manajemen Akun</a>
+            <a href="{{ route('admin.pengetahuan.manage') }}" style="color: var(--accent-gold); font-weight: 600;">Kelola Publik</a>
             <a href="{{ route('admin.testimonis.index') }}" style="color: var(--accent-gold); font-weight: 600;">Kelola Testimoni</a>
             <a href="{{ route('home') }}" style="font-weight: 600;">Lihat Website ↗</a>
 
@@ -299,12 +298,11 @@
             <div class="alert-success">{{ session('success') }}</div>
         @endif
 
-        <!-- Form Kotak Pencarian (Search Bar) -->
         <form action="{{ route('admin.pengetahuan.manage') }}" method="GET" class="search-form">
-            <input 
-                type="text" 
-                name="search" 
-                value="{{ $search ?? '' }}" 
+            <input
+                type="text"
+                name="search"
+                value="{{ $search ?? '' }}"
                 placeholder="Cari berdasarkan judul pengetahuan, kategori, atau lokasi..."
             >
             <button type="submit">Cari ↗</button>
@@ -329,10 +327,10 @@
                         <td><strong style="color: var(--text-main);">{{ $item->name }}</strong></td>
                         <td style="color: var(--text-muted);">{{ ucfirst(str_replace('_', ' ', $item->category)) }}</td>
                         <td style="color: var(--text-muted);">{{ $item->location ?? '-' }}</td>
-                        <td style="text-align: center;">
+                        <td style="text-align: center; white-space: nowrap;">
                             <a href="{{ route('pengetahuan.show', $item->id) }}" target="_blank" class="btn" style="background: rgba(24, 123, 120, 0.2); color: #5eead4; border: 1px solid rgba(24, 123, 120, 0.4); padding: 6px 12px; margin-right: 6px;">Lihat</a>
                             <a href="{{ route('admin.pengetahuan.edit', $item->id) }}" class="btn" style="background: rgba(255, 183, 3, 0.15); color: var(--accent-gold); border: 1px solid rgba(255, 183, 3, 0.3); padding: 6px 12px; margin-right: 6px;">Edit</a>
-                            
+
                             <form action="{{ route('admin.pengetahuan.destroy', $item->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Yakin ingin menghapus pengetahuan ini dari publik?')">
                                 @csrf
                                 @method('DELETE')
@@ -359,6 +357,5 @@
             {{ $pengetahuans->links() }}
         </div>
     </div>
-
 </body>
 </html>

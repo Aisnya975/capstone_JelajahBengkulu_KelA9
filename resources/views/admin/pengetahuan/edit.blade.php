@@ -128,15 +128,15 @@
     <header>
         <div>
             <a href="{{ route('admin.narasi.index') }}">
-                <strong style="letter-spacing: 1px;">JELAJAH <span style="color: var(--teal);">BENGKULU.</span></strong>
+                <strong style="letter-spacing: 1px;">JELAJAH <span style="color: var(--teal);">BENGKULU</span></strong>
                 <div style="font-size:11px; margin-top:3px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px;">Admin Panel</div>
             </a>
         </div>
         <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
             <a href="{{ route('admin.narasi.index') }}" style="color: var(--accent-gold); font-weight: 600;">Dashboard</a>
             <a href="{{ route('admin.users.index') }}" style="color: var(--accent-gold); font-weight: 600;">Manajemen Akun</a>
-            <a href="{{ route('admin.testimonis.index') }}" style="color: var(--accent-gold); font-weight: 600;">Kelola Testimoni</a>
             <a href="{{ route('admin.pengetahuan.manage') }}" style="color: var(--accent-gold); font-weight: 600;">Kelola Publik</a>
+            <a href="{{ route('admin.testimonis.index') }}" style="color: var(--accent-gold); font-weight: 600;">Kelola Testimoni</a>
             <a href="{{ route('home') }}" style="font-weight: 600;">Lihat Website ↗</a>
 
             <form action="{{ route('logout') }}" method="POST" style="display: inline; margin: 0;">

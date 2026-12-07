@@ -17,7 +17,7 @@ class EkstraksiLlmController extends Controller
         OllamaKnowledgeExtractor $ollama
     ): RedirectResponse {
         try {
-            $hasil = $ollama->extract($narasi->isi_narasi);
+            $hasil = $ollama->extract($narasi);
 
             $narasi->ekstraksiLlms()->create([
                 'model_llm' => 'ollama-gemma:2b',
@@ -25,10 +25,14 @@ class EkstraksiLlmController extends Controller
                 'status_review' => 'menunggu',
             ]);
 
-            return back()->with(
-                'success',
-                'Ekstraksi AI lokal (Ollama) berhasil disimpan. Silakan tinjau hasilnya.'
-            );
+            // Kembalikan status narasi ke 'menunggu' agar siap ditinjau ulang
+            $narasi->update([
+                'status_verifikasi' => 'menunggu',
+            ]);
+
+            return redirect()
+                ->route('admin.narasi.review', $narasi->id)
+                ->with('success', 'Ekstraksi AI lokal (Ollama) berhasil diperbarui. Silakan tinjau hasilnya.');
         } catch (Throwable $e) {
             report($e);
 
@@ -41,11 +45,12 @@ class EkstraksiLlmController extends Controller
 
     public function review(Narasi $narasi)
     {
-        // Ambil data ekstraksi LLM terakhir untuk narasi ini
         $ekstraksi = $narasi->ekstraksiLlms()->latest()->first();
 
         if (!$ekstraksi) {
-            return redirect()->route('admin.narasi.index')->with('error', 'Belum ada hasil ekstraksi AI untuk narasi ini.');
+            return redirect()
+                ->route('admin.narasi.index')
+                ->with('error', 'Belum ada hasil ekstraksi AI untuk narasi ini.');
         }
 
         return view('admin.narasi.review', compact('narasi', 'ekstraksi'));
@@ -53,7 +58,6 @@ class EkstraksiLlmController extends Controller
 
     public function approve(Request $request, Narasi $narasi)
     {
-        // 1. Validasi file gambar opsional yang diunggah saat review
         $request->validate([
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
@@ -66,7 +70,6 @@ class EkstraksiLlmController extends Controller
 
         $dataAI = $ekstraksi->hasil_ekstraksi;
 
-        // Ambil data dari input form revisi admin, atau fallback ke hasil ekstraksi AI asli
         $namaPengetahuan = $request->input('name', $dataAI['name'] ?? $narasi->judul_narasi);
         $kategoriVal = $request->input('category', $dataAI['category'] ?? 'lainnya');
         $deskripsiVal = $request->input('description', $dataAI['description'] ?? null);
@@ -74,18 +77,14 @@ class EkstraksiLlmController extends Controller
         $waktuVal = $request->input('time', $dataAI['time'] ?? null);
         $maknaVal = $request->input('meaning', $dataAI['meaning'] ?? null);
 
-        // Menangkap data array (praktik, istilah, komunitas, tokoh)
         $praktikVal = $request->input('practice', $dataAI['practice'] ?? []);
         $istilahVal = $request->input('cultural_term', $dataAI['cultural_term'] ?? []);
         $komunitasVal = $request->input('community', $dataAI['community'] ?? []);
         $tokohVal = $request->input('people', $dataAI['people'] ?? []);
 
-        // 2. Cek apakah sudah ada data pengetahuan sebelumnya untuk narasi ini (Mencegah Duplikasi)
         $pengetahuan = Pengetahuan::where('narasi_id', $narasi->id)->first();
+        $imagePath = $pengetahuan ? $pengetahuan->image : null;
 
-        // 3. Tangkap file gambar baru jika ada yang diunggah
-        $imagePath = $pengetahuan ? $pengetahuan->image : null; 
-        
         if ($request->hasFile('image')) {
             if ($pengetahuan && $pengetahuan->image && Storage::disk('public')->exists($pengetahuan->image)) {
                 Storage::disk('public')->delete($pengetahuan->image);
@@ -93,19 +92,19 @@ class EkstraksiLlmController extends Controller
             $imagePath = $request->file('image')->store('pengetahuan', 'public');
         }
 
-        // Data yang akan disimpan/diperbarui (Pastikan array di-json_encode agar tidak error)
         $payload = [
             'narasi_id'     => $narasi->id,
+            'ekstraksi_llm_id' => $ekstraksi->id,
             'name'          => $namaPengetahuan,
             'category'      => $kategoriVal,
             'description'   => is_array($deskripsiVal) ? json_encode($deskripsiVal) : $deskripsiVal,
             'location'      => $lokasiVal,
             'time'          => is_array($waktuVal) ? json_encode($waktuVal) : $waktuVal,
             'meaning'       => is_array($maknaVal) ? json_encode($maknaVal) : $maknaVal,
-            'practice'      => is_array($praktikVal) ? json_encode($praktikVal) : (is_string($praktikVal) ? $praktikVal : json_encode($praktikVal)),
-            'cultural_term' => is_array($istilahVal) ? json_encode($istilahVal) : (is_string($istilahVal) ? $istilahVal : json_encode($istilahVal)),
-            'community'     => is_array($komunitasVal) ? json_encode($komunitasVal) : (is_string($komunitasVal) ? $komunitasVal : json_encode($komunitasVal)),
-            'people'        => is_array($tokohVal) ? json_encode($tokohVal) : (is_string($tokohVal) ? $tokohVal : json_encode($tokohVal)),
+            'practice'      => is_array($praktikVal) ? json_encode($praktikVal) : (string) $praktikVal,
+            'cultural_term' => is_array($istilahVal) ? json_encode($istilahVal) : (string) $istilahVal,
+            'community'     => is_array($komunitasVal) ? json_encode($komunitasVal) : (string) $komunitasVal,
+            'people'        => is_array($tokohVal) ? json_encode($tokohVal) : (string) $tokohVal,
             'image'         => $imagePath,
         ];
 
@@ -115,11 +114,12 @@ class EkstraksiLlmController extends Controller
             Pengetahuan::create($payload);
         }
 
-        // Update status verifikasi narasi menjadi terverifikasi
         $narasi->update(['status_verifikasi' => 'terverifikasi']);
         $ekstraksi->update(['status_review' => 'disetujui']);
 
-        return redirect()->route('admin.narasi.index')->with('success', 'Revisi pengetahuan budaya berhasil disetujui dan dipublikasikan!');
+        return redirect()
+            ->route('admin.narasi.index')
+            ->with('success', 'Revisi pengetahuan budaya berhasil disetujui dan dipublikasikan!');
     }
 
     public function update(Request $request, Narasi $narasi)
@@ -130,9 +130,8 @@ class EkstraksiLlmController extends Controller
             return back()->with('error', 'Data ekstraksi tidak ditemukan.');
         }
 
-        $oldData = $ekstraksi->hasil_ekstraksi;
+        $oldData = $ekstraksi->hasil_ekstraksi ?? [];
 
-        // Ambil input dan pastikan jika berupa array, diubah ke string atau di-handle dengan aman
         $dataBaru = [
             'name'          => $request->input('name', $oldData['name'] ?? ''),
             'category'      => $request->input('category', $oldData['category'] ?? ''),
@@ -146,20 +145,18 @@ class EkstraksiLlmController extends Controller
             'people'        => $request->input('people', $oldData['people'] ?? []),
         ];
 
-        // Update data pada tabel ekstraksi_llms
         $ekstraksi->update([
             'hasil_ekstraksi' => $dataBaru,
         ]);
 
-        // Sinkronkan juga ke tabel pengetahuans agar data di website ikut terbarui tanpa error
-        \App\Models\Pengetahuan::updateOrCreate(
+        Pengetahuan::updateOrCreate(
             ['narasi_id' => $narasi->id],
             [
                 'ekstraksi_llm_id' => $ekstraksi->id,
                 'name'          => $dataBaru['name'],
                 'category'      => $dataBaru['category'],
                 'description'   => $dataBaru['description'],
-                'location'      => $dataBaru['location'], // Diperbaiki dari $dataBatu menjadi $dataBaru
+                'location'      => $dataBaru['location'],
                 'time'          => is_array($dataBaru['time']) ? json_encode($dataBaru['time']) : $dataBaru['time'],
                 'meaning'       => is_array($dataBaru['meaning']) ? json_encode($dataBaru['meaning']) : $dataBaru['meaning'],
                 'practice'      => is_array($dataBaru['practice']) ? json_encode($dataBaru['practice']) : $dataBaru['practice'],
@@ -182,6 +179,36 @@ class EkstraksiLlmController extends Controller
 
         $narasi->update(['status_verifikasi' => 'ditolak']);
 
-        return redirect()->route('admin.narasi.index')->with('success', 'Ekstraksi berhasil ditolak.');
+        return redirect()
+            ->route('admin.narasi.index')
+            ->with('success', 'Ekstraksi ditolak. Narasi tetap tersimpan sehingga bisa diedit atau diekstrak ulang.');
+    }
+
+    // Hapus hasil ekstraksi saja (narasi tetap ada dan bisa diekstrak ulang),
+    // atau hapus narasi beserta seluruh ekstraksi & pengetahuannya jika parameter hapus_narasi=1 dikirim
+    public function destroy(Request $request, Narasi $narasi)
+    {
+        if ($request->boolean('hapus_narasi')) {
+            $pengetahuan = Pengetahuan::where('narasi_id', $narasi->id)->first();
+            if ($pengetahuan && $pengetahuan->image && Storage::disk('public')->exists($pengetahuan->image)) {
+                Storage::disk('public')->delete($pengetahuan->image);
+            }
+
+            Pengetahuan::where('narasi_id', $narasi->id)->delete();
+            $narasi->ekstraksiLlms()->delete();
+            $narasi->delete();
+
+            return redirect()
+                ->route('admin.narasi.index')
+                ->with('success', 'Narasi dan seluruh data terkait berhasil dihapus.');
+        }
+
+        Pengetahuan::where('narasi_id', $narasi->id)->delete();
+        $narasi->ekstraksiLlms()->delete();
+        $narasi->update(['status_verifikasi' => 'menunggu']);
+
+        return redirect()
+            ->route('admin.narasi.index')
+            ->with('success', 'Hasil ekstraksi dihapus. Narasi tetap ada dan siap diedit atau diekstrak ulang.');
     }
 }

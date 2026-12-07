@@ -15,7 +15,7 @@
             --teal-hover: #1f9e9a;
             --danger: #ef4444;
         }
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         body {
             margin: 0;
             background: var(--bg-deep);
@@ -23,6 +23,9 @@
             font-family: "Segoe UI", Arial, sans-serif;
         }
         header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             padding: 22px 6%;
             background: var(--surface);
             border-bottom: 1px solid var(--border);
@@ -91,7 +94,7 @@
     </style>
 </head>
 <body>
-    <header style="display: flex; justify-content: space-between; align-items: center;">
+    <header>
         <div>
             <a href="{{ route('admin.narasi.index') }}">
                 <strong style="letter-spacing: 1px;">JELAJAH <span style="color: var(--teal);">BENGKULU</span></strong>
@@ -100,7 +103,7 @@
         </div>
         <div>
             <a href="{{ route('admin.narasi.index') }}" class="back" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: 13px;">
-                ← 
+                ← Kembali
             </a>
         </div>
     </header>
@@ -109,7 +112,7 @@
         <section class="form-card">
             <h1 style="margin-top: 0; font-size: 28px; letter-spacing: -0.5px;">Tambah Narasi Budaya</h1>
             <p class="muted">
-                Masukkan narasi sebagai sumber pengetahuan budaya. Setelah disimpan, narasi dapat diproses melalui AI.
+                Masukkan narasi sebagai sumber pengetahuan budaya. Setelah disimpan, narasi dapat dilihat, diedit, atau diproses melalui ekstraksi AI.
             </p>
 
             <form action="{{ route('admin.narasi.store') }}" method="POST" enctype="multipart/form-data">
@@ -174,6 +177,9 @@
                         value="{{ old('nama_sumber') }}"
                         placeholder="Contoh: Narasumber / Pemangku adat"
                     >
+                    @error('nama_sumber')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="field">
@@ -184,6 +190,9 @@
                         value="{{ old('jenis_informan') }}"
                         placeholder="Contoh: nelayan, tokoh adat"
                     >
+                    @error('jenis_informan')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="field">
@@ -194,6 +203,9 @@
                         value="{{ old('lokasi_penelitian') }}"
                         placeholder="Contoh: pesisir Kota Bengkulu"
                     >
+                    @error('lokasi_penelitian')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="field">
@@ -204,6 +216,9 @@
                         name="tanggal_pengumpulan"
                         value="{{ old('tanggal_pengumpulan') }}"
                     >
+                    @error('tanggal_pengumpulan')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="field">
@@ -214,11 +229,17 @@
                         value="{{ old('metode_pengumpulan') }}"
                         placeholder="Contoh: wawancara semi-terstruktur"
                     >
+                    @error('metode_pengumpulan')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="field">
-                    <label>Foto / Dokumentasi Budaya</label>
-                    <input type="file" name="image" accept="image/*" style="padding: 10px; background: var(--bg-deep);">
+                    <label for="image">Foto / Dokumentasi Budaya</label>
+                    <input id="image" type="file" name="image" accept="image/*" style="padding: 10px; background: var(--bg-deep);">
+                    @error('image')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="actions">

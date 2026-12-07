@@ -16,7 +16,7 @@
             --accent-gold: #ffb703;
             --danger: #ef4444;
         }
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         body {
             margin: 0;
             background: var(--bg-deep);
@@ -28,14 +28,14 @@
             justify-content: space-between;
             align-items: center;
             gap: 15px;
-            padding: 22px 6%;
+            padding: 20px 6%;
             background: var(--surface);
             border-bottom: 1px solid var(--border);
             color: var(--text-main);
         }
         header a { color: var(--text-main); text-decoration: none; transition: color 0.2s; }
         header a:hover { color: var(--teal); }
-        main { max-width: 1150px; margin: 40px auto; padding: 0 22px; }
+        main { max-width: 1150px; margin: 36px auto; padding: 0 22px; }
         .eyebrow {
             color: var(--teal);
             font-size: 12px;
@@ -45,15 +45,16 @@
         }
         h1 { margin-bottom: 8px; color: var(--text-main); letter-spacing: -0.5px; }
         .muted { color: var(--text-muted); }
-        .actions { margin: 25px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .actions { margin: 24px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
         .button {
             display: inline-block;
-            padding: 12px 18px;
+            padding: 11px 18px;
             background: var(--teal);
             color: white;
             border-radius: 10px;
             text-decoration: none;
             font-weight: 700;
+            font-size: 14px;
             transition: background 0.2s, transform 0.1s;
         }
         .button:hover { background: var(--teal-hover); }
@@ -62,11 +63,11 @@
             display: flex;
             gap: 10px;
             flex: 1;
-            max-width: 500px;
+            max-width: 480px;
         }
         .search-form input {
             flex: 1;
-            padding: 11px 16px;
+            padding: 10px 15px;
             background: var(--bg-deep);
             border: 1px solid var(--border);
             border-radius: 10px;
@@ -79,7 +80,7 @@
             box-shadow: 0 0 0 3px rgba(24, 123, 120, 0.2);
         }
         .search-form button {
-            padding: 11px 18px;
+            padding: 10px 16px;
             background: var(--surface);
             color: var(--text-main);
             border: 1px solid var(--border);
@@ -90,14 +91,14 @@
         }
         .search-form button:hover { border-color: var(--teal); }
         .btn-reset {
-            padding: 11px 16px;
+            padding: 10px 15px;
             background: rgba(255,255,255,0.05);
             color: var(--text-muted);
             border: 1px solid var(--border);
             border-radius: 10px;
             text-decoration: none;
             font-weight: 600;
-            font-size: 14px;
+            font-size: 13px;
             display: flex;
             align-items: center;
         }
@@ -106,10 +107,10 @@
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 18px;
-            margin: 25px 0;
+            margin: 24px 0;
         }
         .stat, .panel {
-            padding: 24px;
+            padding: 22px 24px;
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 16px;
@@ -117,24 +118,25 @@
         }
         .stat strong {
             display: block;
-            margin-top: 12px;
-            font-size: 32px;
+            margin-top: 10px;
+            font-size: 30px;
             color: var(--text-main);
         }
         .panel { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; }
         th, td {
-            padding: 16px 12px;
+            padding: 15px 12px;
             text-align: left;
             border-bottom: 1px solid var(--border);
             font-size: 14px;
         }
-        th { color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; background: rgba(255,255,255,0.02); }
-        tr:hover td { background: rgba(255,255,255,0.01); }
+        th { color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; background: rgba(255,255,255,0.02); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255,255,255,0.015); }
         .status {
             display: inline-block;
-            padding: 6px 10px;
-            background: rgba(255, 183, 3, 0.15);
+            padding: 5px 10px;
+            background: rgba(255, 183, 3, 0.14);
             color: var(--accent-gold);
             border: 1px solid rgba(255, 183, 3, 0.3);
             border-radius: 20px;
@@ -142,26 +144,64 @@
             font-weight: 600;
             text-transform: uppercase;
         }
+        .status.verified {
+            background: rgba(16, 185, 129, 0.14);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
         .alert {
             padding: 14px 18px;
-            margin-bottom: 25px;
+            margin-bottom: 22px;
             border-radius: 10px;
             font-size: 14px;
             border: 1px solid transparent;
         }
-/* --- PERBAIKAN TOTAL: SEMBUNYIKAN SEMUA SVG DI DALAM NAVIGASI HALAMAN --- */
-        nav[role="navigation"], .flex.items-center.justify-between, nav div {
-            /* Menyesuaikan kontainer navigasi */
+        .row-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
-        
-        /* Menyembunyikan seluruh ikon SVG (termasuk panah ungu) di dalam area navigasi pagination */
+        .link-edit {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 4px 6px;
+            transition: color 0.2s;
+        }
+        .link-edit:hover { color: var(--accent-gold); }
+        .action-btn {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-size: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background 0.2s, opacity 0.2s;
+        }
+        .btn-delete-sm {
+            background: transparent;
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            padding: 6px 9px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .btn-delete-sm:hover {
+            background: rgba(239, 68, 68, 0.16);
+        }
+
+        /* Sembunyikan SVG di navigasi pagination */
         nav[role="navigation"] svg {
             display: none !important;
             width: 0 !important;
             height: 0 !important;
         }
-
-        /* Merapikan kotak nomor halaman agar konsisten dengan tema gelap */
         nav[role="navigation"] span[aria-current="page"] span {
             background: var(--teal) !important;
             border-color: var(--teal) !important;
@@ -169,7 +209,6 @@
             padding: 8px 14px !important;
             border-radius: 8px !important;
         }
-
         nav[role="navigation"] a, nav[role="navigation"] span {
             background: var(--bg-deep) !important;
             border: 1px solid var(--border) !important;
@@ -180,12 +219,61 @@
             font-weight: 600;
             text-decoration: none;
         }
-
         nav[role="navigation"] a:hover {
             border-color: var(--teal) !important;
             color: #5eead4 !important;
             background: rgba(24, 123, 120, 0.2) !important;
         }
+
+        /* Overlay Loading Ekstraksi AI */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 14, 16, 0.85);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .loading-overlay.is-active {
+            display: flex;
+        }
+        .loading-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 26px 30px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+        .spinner {
+            width: 38px;
+            height: 38px;
+            margin: 0 auto 14px;
+            border: 4px solid rgba(255, 255, 255, 0.14);
+            border-top-color: var(--accent-gold);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .loading-title {
+            margin: 0 0 6px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .loading-timer {
+            font-size: 13px;
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
         @media(max-width: 768px) {
             .stats { grid-template-columns: 1fr; }
             header { align-items: flex-start; flex-direction: column; }
@@ -198,14 +286,15 @@
     <header>
         <div>
             <a href="{{ route('admin.narasi.index') }}">
-                <strong style="letter-spacing: 1px;">JELAJAH <span style="color: var(--teal);">BENGKULU.</span></strong>
+                <strong style="letter-spacing: 1px;">JELAJAH <span style="color: var(--teal);">BENGKULU</span></strong>
                 <div style="font-size:11px; margin-top:3px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px;">Admin Panel</div>
             </a>
         </div>
         <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+            <a href="{{ route('admin.narasi.index') }}" style="color: var(--accent-gold); font-weight: 600;">Dashboard</a>
             <a href="{{ route('admin.users.index') }}" style="color: var(--accent-gold); font-weight: 600;">Manajemen Akun</a>
-            <a href="{{ route('admin.testimonis.index') }}" style="color: var(--accent-gold); font-weight: 600;">Kelola Testimoni</a>
             <a href="{{ route('admin.pengetahuan.manage') }}" style="color: var(--accent-gold); font-weight: 600;">Kelola Publik</a>
+            <a href="{{ route('admin.testimonis.index') }}" style="color: var(--accent-gold); font-weight: 600;">Kelola Testimoni</a>
             <a href="{{ route('home') }}" style="font-weight: 600;">Lihat Website ↗</a>
 
             <form action="{{ route('logout') }}" method="POST" style="display: inline; margin: 0;">
@@ -268,7 +357,7 @@
         </section>
 
         <section class="panel">
-            <h2 style="margin-top: 0; font-size: 20px; margin-bottom: 20px;">Data Narasi Budaya</h2>
+            <h2 style="margin-top: 0; font-size: 20px; margin-bottom: 18px;">Data Narasi Budaya</h2>
 
             <table>
                 <thead>
@@ -277,55 +366,63 @@
                         <th>Lokasi</th>
                         <th>Tanggal</th>
                         <th>Status</th>
-                        <th style="text-align: right;">Aksi AI</th>
+                        <th style="text-align: right;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
-    @forelse ($narasis as $narasi)
-        @php
-            $sudahTerekstrak = \App\Models\Pengetahuan::where('narasi_id', $narasi->id)->exists() 
-                               || method_exists($narasi, 'ekstraksiLlms') && $narasi->ekstraksiLlms()->exists();
-        @endphp
-        <tr>
-            <td><strong style="color: var(--text-main);">{{ $narasi->judul_narasi }}</strong></td>
-            <td style="color: var(--text-muted);">{{ $narasi->lokasi_penelitian ?? '-' }}</td>
-            <td style="color: var(--text-muted);">
-                {{ $narasi->tanggal_pengumpulan ? \Carbon\Carbon::parse($narasi->tanggal_pengumpulan)->format('d M Y') : '-' }}
-            </td>
-            <td>
-                <span class="status">
-                    {{ ucfirst($narasi->status_verifikasi) }}
-                </span>
-            </td>
-            <td style="text-align: right; white-space: nowrap;">
-                @if(!$sudahTerekstrak)
-                    <form action="{{ route('admin.narasi.extract', $narasi->id) }}" method="POST" style="display: inline-block; margin-right: 5px;">
-                        @csrf
-                        <button type="submit" style="background: var(--teal); color: white; border: none; padding: 7px 14px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 600;">
-                            ⚡ Ekstrak AI
-                        </button>
-                    </form>
-                @endif
+                    @forelse ($narasis as $narasi)
+                        @php
+                            $sudahTerekstrak = \App\Models\Pengetahuan::where('narasi_id', $narasi->id)->exists()
+                                || (method_exists($narasi, 'ekstraksiLlms') && $narasi->ekstraksiLlms()->exists());
+                        @endphp
+                        <tr>
+                            <td><strong style="color: var(--text-main);">{{ $narasi->judul_narasi }}</strong></td>
+                            <td style="color: var(--text-muted);">{{ $narasi->lokasi_penelitian ?? '-' }}</td>
+                            <td style="color: var(--text-muted);">
+                                {{ $narasi->tanggal_pengumpulan ? \Carbon\Carbon::parse($narasi->tanggal_pengumpulan)->format('d M Y') : '-' }}
+                            </td>
+                            <td>
+                                <span class="status {{ $narasi->status_verifikasi === 'terverifikasi' ? 'verified' : '' }}">
+                                    {{ ucfirst($narasi->status_verifikasi) }}
+                                </span>
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div class="row-actions">
+                                    <a href="{{ route('admin.narasi.edit', $narasi->id) }}" class="link-edit">Edit</a>
 
-                @if($sudahTerekstrak)
-                    <a href="{{ route('admin.narasi.review', $narasi->id) }}" style="display: inline-block; background: #2b6cb0; color: white; padding: 7px 14px; border-radius: 8px; font-size: 12px; text-decoration: none; font-weight: 600;">
-                        🔍 Tinjau Hasil
-                    </a>
-                @endif
-            </td>
-        </tr>
-    @empty
-        <tr>
-            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 40px;">
-                @if(request('search'))
-                    Pencarian untuk "{{ request('search') }}" tidak ditemukan.
-                @else
-                    Belum ada narasi. Silakan tambahkan narasi pertama.
-                @endif
-            </td>
-        </tr>
-    @endforelse
-</tbody>
+                                    @if(!$sudahTerekstrak)
+                                        <form class="js-ai-extract-form" action="{{ route('admin.narasi.extract', $narasi->id) }}" method="POST" style="margin: 0;">
+                                            @csrf
+                                            <button type="submit" class="action-btn" style="background: var(--teal); color: white;">
+                                                ⚡ Ekstrak AI
+                                            </button>
+                                        </form>
+                                    @else
+                                        <a href="{{ route('admin.narasi.review', $narasi->id) }}" class="action-btn" style="background: #2b6cb0; color: white;">
+                                            🔍 Tinjau Hasil
+                                        </a>
+                                    @endif
+
+                                    <form action="{{ route('admin.narasi.destroy', $narasi->id) }}" method="POST" style="margin: 0;" onsubmit="return confirm('Yakin ingin menghapus narasi ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-delete-sm" title="Hapus narasi" aria-label="Hapus narasi">✕</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                                @if(request('search'))
+                                    Pencarian untuk "{{ request('search') }}" tidak ditemukan.
+                                @else
+                                    Belum ada narasi. Silakan tambahkan narasi pertama.
+                                @endif
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
             </table>
 
             <div style="margin-top:25px">
@@ -334,12 +431,43 @@
         </section>
     </main>
 
-    <!-- Script Pembersih Total SVG Paginasi Laravel -->
+    <div id="aiLoadingOverlay" class="loading-overlay" aria-live="polite" aria-busy="true">
+        <div class="loading-card">
+            <div class="spinner"></div>
+            <div class="loading-title">Mengekstraksi dengan gemma:2b...</div>
+            <div id="aiLoadingTimer" class="loading-timer">0 detik</div>
+        </div>
+    </div>
+
     <script>
         document.addEventListener("DOMContentLoaded", function() {
-            // Menargetkan semua SVG atau elemen path yang ada di dalam paginasi
-            const elementsToRemove = document.querySelectorAll('.pagination svg, .pagination path, .pagination polygon');
+            const elementsToRemove = document.querySelectorAll('nav[role="navigation"] svg, .pagination svg, .pagination path, .pagination polygon');
             elementsToRemove.forEach(el => el.remove());
+
+            const overlay = document.getElementById('aiLoadingOverlay');
+            const timerEl = document.getElementById('aiLoadingTimer');
+            const extractForms = document.querySelectorAll('form.js-ai-extract-form');
+
+            if (!overlay || !extractForms.length) return;
+
+            extractForms.forEach((form) => {
+                form.addEventListener('submit', function () {
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = 'Memproses...';
+                    }
+
+                    overlay.classList.add('is-active');
+
+                    let seconds = 0;
+                    timerEl.textContent = '0 detik';
+                    setInterval(() => {
+                        seconds += 1;
+                        timerEl.textContent = seconds + ' detik';
+                    }, 1000);
+                });
+            });
         });
     </script>
 </body>
